@@ -5,6 +5,12 @@ pub enum Color {
     Red,
 }
 
+#[derive(PartialEq)]
+pub enum Visibility {
+    Hidden,
+    Revealed,
+}
+
 impl fmt::Display for Color {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match *self {
@@ -16,14 +22,29 @@ impl fmt::Display for Color {
 
 pub struct Card {
     color: Color,
+    visibility: Visibility,
 }
 
 impl Card {
     pub const fn new(color: Color) -> Card {
-        Card { color }
+        Card {
+            color,
+            visibility: Visibility::Hidden,
+        }
+    }
+
+    pub const fn reveal(&mut self) {
+        self.visibility = Visibility::Revealed;
+    }
+
+    pub const fn hide(&mut self) {
+        self.visibility = Visibility::Hidden;
     }
 
     pub fn print_color(&self) {
-        println!("{}", self.color);
+        match self.visibility {
+            Visibility::Hidden => println!("?"),
+            Visibility::Revealed => println!("{}", self.color),
+        }
     }
 }
