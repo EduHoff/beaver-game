@@ -1,3 +1,7 @@
+use beaver_game::core::card::{Card, Color};
+
 fn main() {
-    println!("Hello, world!");
+    let carta = Card::new(Color::Black);
+
+    carta.print_color();
 }
