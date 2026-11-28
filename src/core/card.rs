@@ -1,5 +1,6 @@
 use core::fmt;
 
+#[derive(PartialEq)]
 pub enum Color {
     Black,
     Red,
@@ -39,6 +40,10 @@ impl Card {
 
     pub const fn hide(&mut self) {
         self.visibility = Visibility::Hidden;
+    }
+
+    pub const fn color(&self) -> &Color {
+        &self.color
     }
 
     pub fn print_color(&self) {
