@@ -1,6 +1,6 @@
 use std::collections::VecDeque;
 
-use crate::core::card::Card;
+use crate::core::card::{Card, Color};
 
 pub enum PlayerState {
     ELIGIBLE,
@@ -29,10 +29,8 @@ impl Player {
         }
     }
 
-    pub fn draw(&mut self, cards: Vec<Card>) {
-        for c in cards {
-            self.secret_hand.push(c);
-        }
+    pub fn draw(&mut self, card: Card) {
+        self.secret_hand.push(card);
     }
 
     pub fn discard(&mut self, index: usize) -> Option<Card> {
@@ -41,5 +39,23 @@ impl Player {
         } else {
             None
         }
+    }
+
+    pub fn has_red_card(&self) -> bool {
+        if self.secret_hand.is_empty() {
+            return false;
+        }
+
+        for c in &self.secret_hand {
+            if *c.color() == Color::Red {
+                return true;
+            }
+        }
+
+        false
+    }
+
+    pub const fn has_cards(&self) -> bool {
+        !self.secret_hand.is_empty()
     }
 }
