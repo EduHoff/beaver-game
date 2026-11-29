@@ -1,9 +1,5 @@
-use beaver_game::core::card::{Card, Color};
+use beaver_game::core::game_match::Game;
 
 fn main() {
-    let mut carta = Card::new(Color::Black);
-
-    carta.print_color();
-    carta.reveal();
-    carta.print_color();
+    let game = Game::start(2);
 }
