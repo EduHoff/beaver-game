@@ -1,12 +1,12 @@
 use core::fmt;
 
-#[derive(PartialEq)]
+#[derive(PartialEq, Clone, Copy)]
 pub enum Color {
     Black,
     Red,
 }
 
-#[derive(PartialEq)]
+#[derive(PartialEq, Clone, Copy)]
 pub enum Visibility {
     Hidden,
     Revealed,
@@ -21,6 +21,7 @@ impl fmt::Display for Color {
     }
 }
 
+#[derive(Clone, Copy)]
 pub struct Card {
     color: Color,
     visibility: Visibility,

@@ -58,4 +58,12 @@ impl Player {
     pub const fn has_cards(&self) -> bool {
         !self.secret_hand.is_empty()
     }
+
+    pub const fn total_secret_hand(&self) -> usize {
+        self.secret_hand.len()
+    }
+
+    pub fn total_public_sequence(&self) -> usize {
+        self.public_sequence.len()
+    }
 }
