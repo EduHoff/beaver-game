@@ -5,12 +5,12 @@ skinparam StateBorderColor #A80036
 state "Game Match Lifecycle" as Game {
   [*] --> SetupPhase
 
-  SetupPhase : Deal 6 cards to each player
+  SetupPhase : Deal 3 cards to each player
   SetupPhase : Resolve Mulligans (All black cards)
 
   SetupPhase --> InProgress : All hands accepted
 
-  InProgress : Players take turns
+  InProgress : Players take turns (direction can reverse)
   InProgress : Draw pile reshuffled from discard if empty
 
   InProgress --> Suspended : No cards available to restock

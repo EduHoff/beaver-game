@@ -2,20 +2,16 @@
 skinparam objectAttributeIconSize 0
 allowmixing
 
-actor "Alice" as alice
-object "game : GameMatch" as game
-object "aSeq : Sequence" as seq
-object "aHand : Hand" as hand
-object "discard : Deck" as discard
+actor "Alice" as alice_actor
+object "game : Game" as game
+object "alice : Player" as alice
 
-alice -right-> game : "1: playCard(BLACK)\n1.5: playCard(BLACK) [Forced]"
-game -down-> seq : "1.1: appendRight(BLACK)\n1.2: popLeft()\n1.5.1: appendRight(BLACK)\n1.6.1: clear()"
-game -left-> hand : "1.3: add(removedCard)\n1.6.2: clear()"
-game -up-> alice : "1.4: forceNextPlay()\n1.6.4: setState(COLLAPSED)"
-game -up-> game : "1.6: [If 3rd additional BLACK] triggerCollapse()"
-game -right-> discard : "1.6.3: add(allCards)"
+alice_actor -right-> game : "1: play_card(Black)\n1.5: play_card(Black) [Forced]"
+game -down-> alice : "1.1: append_right(Black)\n1.2: pop_front_sequence()\n1.3: draw(removed_card)\n1.5.1: append_right(Black)\n1.6.1: clear_all_cards()\n1.6.3: set_state(COLLAPSED)"
+game -up-> alice_actor : "1.4: force_next_play()"
+game -up-> game : "1.6: [If 3rd additional Black] trigger_collapse()\n1.6.2: discard_pile.extend(all_cards)"
 
-note bottom of alice
+note bottom of alice_actor
   Sophia receives no messages
   in this block, as the interaction
   is an internal loop for Alice.

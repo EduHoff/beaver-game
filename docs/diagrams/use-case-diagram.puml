@@ -11,9 +11,9 @@ package "Beaver Card Game" {
     usecase "Play Card (0 or 1)" as UC_Play
     usecase "Resolve Transition Effect" as UC_Transition
 
-    usecase "Draw Cards" as UC_Draw
-    usecase "Discard Cards" as UC_Discard
-    usecase "Demand Color (1 -> 1)" as UC_Demand
+    usecase "Draw 2 Cards (0 -> 1)" as UC_Draw
+    usecase "Discard 1 Red / Reveal Hand (1 -> 0)" as UC_Discard
+    usecase "Reverse Direction or Skip Next (1 -> 1)" as UC_TurnOrder
 
     usecase "Trigger Overflow" as UC_Overflow
     usecase "Achieve Stop" as UC_Stop
@@ -31,12 +31,12 @@ UC_Play ..> UC_Transition : <<include>>
 ' Transition effects (Extensions depending on the play)
 UC_Transition ..> UC_Draw : <<extend>>
 UC_Transition ..> UC_Discard : <<extend>>
-UC_Transition ..> UC_Demand : <<extend>>
+UC_Transition ..> UC_TurnOrder : <<extend>>
 
 ' Target interactions
 UC_Draw <-- Opponent
 UC_Discard <-- Opponent
-UC_Demand <-- Opponent
+UC_TurnOrder <-- Opponent
 
 ' Critical states (Turn end or Line end)
 Player --> UC_Overflow

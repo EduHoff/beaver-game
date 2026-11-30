@@ -5,42 +5,38 @@ skinparam componentStyle uml2
 package "beaver-game (Crate)" {
 
     package "core" <<Module>> {
-        class "Card" <<Struct>>
-        class "Hand" <<Struct>>
-        class "Sequence" <<Struct>>
-        class "Deck" <<Struct>>
-        class "Player" <<Struct>>
+        package "card" <<Module>> {
+            class "Card" <<Struct>>
+            enum "Color" <<Enum>>
+            enum "Visibility" <<Enum>>
+        }
 
-        enum "CardColor" <<Enum>>
-        enum "PlayerState" <<Enum>>
+        package "player" <<Module>> {
+            class "Player" <<Struct>>
+            enum "PlayerState" <<Enum>>
+        }
+
+        package "game_match" <<Module>> {
+            class "Game" <<Struct>>
+            enum "TurnDirection" <<Enum>>
+        }
     }
 
     package "app" <<Module>> {
-        class "GameMatch" <<Struct>>
-        interface "TransitionHandler" <<Trait>>
-        interface "PenaltyResolver" <<Trait>>
-    }
-
-    package "network" <<Module>> {
-        class "SessionManager" <<Struct>>
-        class "ClientConnection" <<Struct>>
+        class "AppController" <<Struct>>
     }
 
     package "ui" <<Module>> {
-        package "views" {
-            class "BoardView" <<Struct>>
-        }
-        package "components" {
-            class "CardComponent" <<Struct>>
-            class "ActionMenu" <<Struct>>
-        }
+        class "TerminalView" <<Struct>>
     }
 }
 
 ' Module Dependencies (use declarations / imports)
-app ..> core : "uses domain types"
-network ..> app : "forwards actions"
-ui ..> network : "sends commands"
-ui ..> core : "renders data"
+game_match ..> card : "uses"
+game_match ..> player : "manages"
+player ..> card : "holds"
+app ..> core : "orchestrates game flow"
+ui ..> app : "sends user actions"
+ui ..> core : "renders state"
 
 @enduml

@@ -2,77 +2,64 @@
 skinparam maxMessageSize 150
 skinparam sequenceMessageAlign center
 
-actor "Alice (Active)" as alice
-participant "game: GameMatch" as game
-participant "aSeq: Sequence" as seq
-participant "aHand: Hand" as hand
-participant "discard: Deck" as discard
-actor "Sophia (Next)" as sophia
+actor "Alice (Active)" as alice_actor
+participant "game: Game" as game
+participant "alice: Player" as alice
+actor "Sophia (Next)" as sophia_actor
 
-alice -> game : playCard(BLACK)
+alice_actor -> game : play_card(index)
 activate game
 
-game -> seq : appendRight(BLACK)
-activate seq
-seq --> game : previousCard = BLACK
-deactivate seq
+game -> alice : play_card(index)
+activate alice
+alice --> game : played = Black, prev = Black
+deactivate alice
 
 note over game : 0 -> 0 Transition Triggered
 
 loop 0 -> 0 Effect Cascade
-    game -> seq : popLeft()
-    activate seq
-    note left of seq : Retrieves the\noldest card
-    seq --> game : removedCard
-    deactivate seq
+    game -> alice : pop_front_sequence()
+    activate alice
+    note left of alice : Retrieves oldest card\nfrom public_sequence
+    alice --> game : removed_card
+    deactivate alice
 
-    game -> hand : add(removedCard)
-    activate hand
-    hand --> game : success
-    deactivate hand
+    game -> alice : draw(removed_card)
+    activate alice
+    alice --> game : ok
+    deactivate alice
 
-    game -> alice : forceNextPlay()
-    alice --> game : nextCard = BLACK
+    game -> alice_actor : force_next_play()
+    alice_actor --> game : next_index
 
-    alice -> game : playCard(nextCard)
-
-    game -> seq : appendRight(nextCard)
-    activate seq
-    seq --> game : previousCard
-    deactivate seq
+    game -> alice : play_card(next_index)
+    activate alice
+    alice --> game : next_card = Black
+    deactivate alice
 
     alt sequence == ONLY BLACK && additional blacks == 3
-        game -> game : triggerCollapse()
+        game -> game : trigger_collapse(alice)
         activate game
         note over game : Player entered an\ninescapable loop.
 
-        game -> seq : clear()
-        activate seq
-        seq --> game : seqCards
-        deactivate seq
+        game -> alice : clear_all_cards()
+        activate alice
+        alice --> game : all_cards
+        deactivate alice
 
-        game -> hand : clear()
-        activate hand
-        hand --> game : handCards
-        deactivate hand
-
-        game -> discard : add(seqCards + handCards)
-        activate discard
-        discard --> game : success
-        deactivate discard
-
-        game -> alice : setState(COLLAPSED)
+        game -> game : discard_pile.extend(all_cards)
+        game -> alice : set_state(COLLAPSED)
         deactivate game
 
         break End of Turn by Elimination
-            game -> game : endTurn()
+            game -> game : end_turn()
         end
 
-    else nextCard == RED
-        note over game : Interrupts the 0->0 loop.\nStarts 0->1 transition.
+    else next_card == Red
+        note over game : Interrupts the 0->0 loop.\nStarts 0->1 transition (draw 2).
     end
 end
 
-game -> sophia : startTurn()
+game -> sophia_actor : start_turn()
 deactivate game
 @enduml

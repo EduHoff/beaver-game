@@ -3,9 +3,14 @@ skinparam classAttributeIconSize 0
 skinparam packageStyle rectangle
 
 package "Domain Enums" {
-    enum CardColor {
-        BLACK (0)
-        RED (1)
+    enum Color {
+        Black
+        Red
+    }
+
+    enum Visibility {
+        Hidden
+        Revealed
     }
 
     enum PlayerState {
@@ -13,76 +18,62 @@ package "Domain Enums" {
         STOPPED
         COLLAPSED
     }
+
+    enum TurnDirection {
+        Clockwise
+        CounterClockwise
+    }
 }
 
 package "Core Entities" {
     class Card {
-        - color: CardColor
-    }
-
-    class Hand {
-        - cards: List<Card>
-        + add(cards: List<Card>)
-        + remove(card: Card)
-        + getCount(): int
-        + hasRedCards(): boolean
-    }
-
-    class Sequence {
-        - cards: List<Card>
-        + appendRight(card: Card)
-        + popLeft(): Card
-        + removeAllReds()
-        + removeAllBlacks()
-        + clear()
-        + getLength(): int
-        + getLastCard(): Card
-        + getRedCount(): int
+        - color: Color
+        - visibility: Visibility
+        + new(color: Color): Card
+        + reveal()
+        + hide()
+        + color(): &Color
     }
 
     class Player {
-        - id: String
         - state: PlayerState
-        - secretHand: Hand
-        - publicSequence: Sequence
-        + performMulligan()
-        + playCard(index: int)
-        + checkOverflow()
+        - secret_hand: Vec<Card>
+        - public_sequence: VecDeque<Card>
+        + new(): Player
+        + draw(card: Card)
+        + discard(index: usize): Option<Card>
+        + has_red_card(): bool
+        + has_cards(): bool
+        + play_card(index: usize): Option<Card>
+        + check_overflow(): bool
     }
 
-    class Deck {
-        - cards: List<Card>
-        + shuffle()
-        + draw(amount: int): List<Card>
-        + add(cards: List<Card>)
-        + isEmpty(): boolean
-    }
-
-    class GameMatch {
-        - players: List<Player>
-        - drawPile: Deck
-        - discardPile: Deck
-        - currentPlayerIndex: int
-        + startMulliganPhase()
-        + resolveTransition(prev: Card, current: Card)
-        + checkEndCondition(): boolean
-        + tallyVictory(): Player
+    class Game {
+        - players: Vec<Player>
+        - draw_pile: Vec<Card>
+        - discard_pile: Vec<Card>
+        - current_player_index: usize
+        - direction: TurnDirection
+        + start(total_players: usize): Game
+        - new(total_players: usize): Game
+        - generate_cards(rng: &mut ThreadRng): Vec<Card>
+        - mulligan(player: &mut Player, deck: &mut Vec<Card>, rng: &mut ThreadRng)
+        + resolve_transition(prev: &Color, current: &Color)
+        + reverse_direction()
+        + skip_next_player()
+        + check_end_condition(): bool
+        + tally_victory(): Option<usize>
     }
 }
 
 ' Relationships
-GameMatch "1" *-- "2..*" Player : contains
-GameMatch "1" *-- "1" Deck : drawPile
-GameMatch "1" *-- "1" Deck : discardPile
+Game "1" *-- "2..*" Player : players
+Game "1" o-- "*" Card : draw_pile / discard_pile
+Player "1" o-- "*" Card : secret_hand / public_sequence
 
-Player "1" *-- "1" Hand : owns
-Player "1" *-- "1" Sequence : owns
-
-Hand "1" o-- "*" Card : holds
-Sequence "1" o-- "*" Card : holds
-Deck "1" o-- "*" Card : holds
-
-Card -> CardColor
-Player -> PlayerState
+Card --> Color
+Card --> Visibility
+Player --> PlayerState
+Game --> TurnDirection
 
 @enduml
