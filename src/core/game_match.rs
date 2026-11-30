@@ -19,7 +19,7 @@ impl Game {
         let mut deck = game.generate_cards(&mut rng);
 
         for p in &mut game.players {
-            for _ in 0..6 {
+            for _ in 0..3 {
                 let card = deck.pop().expect("deck ran out during mulligan");
                 p.draw(card);
             }
@@ -43,7 +43,7 @@ impl Game {
     }
 
     fn generate_cards(&self, rng: &mut ThreadRng) -> Vec<Card> {
-        let total_cards = self.players.len().div_ceil(6) * 52;
+        let total_cards = self.players.len().div_ceil(5) * 52;
         let mut deck: Vec<Card> = vec![];
 
         for _ in 0..(total_cards / 2) {
@@ -73,7 +73,7 @@ impl Game {
 
             deck.shuffle(rng);
 
-            for _ in 0..6 {
+            for _ in 0..3 {
                 let card = deck.pop().expect("deck ran out during mulligan");
                 player.draw(card);
             }
@@ -86,8 +86,8 @@ mod tests {
     use super::*;
 
     #[test]
-    fn generates_52_cards_for_up_to_6_players() {
-        for n in 1..=6 {
+    fn generates_52_cards_for_up_to_5_players() {
+        for n in 1..=5 {
             let game = Game::new(n);
             let mut rng = rand::rng();
             let deck = game.generate_cards(&mut rng);
@@ -96,8 +96,8 @@ mod tests {
     }
 
     #[test]
-    fn generates_104_cards_for_7_to_12_players() {
-        for n in 7..=12 {
+    fn generates_104_cards_for_6_to_10_players() {
+        for n in 6..=10 {
             let game = Game::new(n);
             let mut rng = rand::rng();
             let deck = game.generate_cards(&mut rng);
@@ -107,7 +107,7 @@ mod tests {
 
     #[test]
     fn keeps_proportion_1_to_1() {
-        let game = Game::new(6);
+        let game = Game::new(5);
         let mut rng = rand::rng();
         let deck = game.generate_cards(&mut rng);
 
