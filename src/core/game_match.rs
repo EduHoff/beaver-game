@@ -118,6 +118,15 @@ mod tests {
     }
 
     #[test]
+    fn deck_is_shuffled() {
+        let game = Game::new(5);
+        let mut rng = rand::rng();
+        let a = game.generate_cards(&mut rng);
+        let b = game.generate_cards(&mut rng);
+        assert_ne!(a, b);
+    }
+
+    #[test]
     fn keeps_proportion_1_to_1() {
         let game = Game::new(5);
         let mut rng = rand::rng();
@@ -151,27 +160,27 @@ mod tests {
     fn mulligan_redraws_until_red_appears() {
         let mut rng = rand::rngs::StdRng::seed_from_u64(7);
         let mut player = Player::new();
-    
+
         player.draw(Card::new(Color::Black));
         player.draw(Card::new(Color::Black));
         player.draw(Card::new(Color::Black));
-    
+
         let mut deck = vec![
             Card::new(Color::Black),
             Card::new(Color::Black),
             Card::new(Color::Black),
         ];
         deck.extend((0..20).map(|_| Card::new(Color::Red)));
-    
-        let cards_before = player.total_secret_hand() + deck.len(); 
-    
+
+        let cards_before = player.total_secret_hand() + deck.len();
+
         Game::mulligan(&mut player, &mut deck, &mut rng);
-    
+
         assert!(player.has_red_card());
         assert_eq!(player.total_secret_hand(), 3);
         assert_eq!(player.total_secret_hand() + deck.len(), cards_before);
     }
-    
+
     #[test]
     fn mulligan_can_loop_multiple_times() {
         let mut rng = rand::rngs::StdRng::seed_from_u64(99);
@@ -188,5 +197,15 @@ mod tests {
         }
         Game::mulligan(&mut player, &mut deck, &mut rng);
         assert!(player.has_red_card());
+    }
+
+    #[test]
+    fn start_conserves_total_cards() {
+        for n in 1..=10 {
+            let game = Game::start(n);
+            let in_hands: usize = game.players.iter().map(Player::total_secret_hand).sum();
+            let total = in_hands + game.draw_pile.len() + game.discard_pile.len();
+            assert_eq!(total, n.div_ceil(5) * 52, "with {n} players");
+        }
     }
 }
